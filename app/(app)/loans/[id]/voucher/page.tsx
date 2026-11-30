@@ -59,22 +59,23 @@ export default function VoucherPage() {
   }
 
   const isRenewal = !!loan.renewed_from_loan_id;
-  // offset_balance was captured directly from the old loan's remaining
-  // balance at the moment renewal was applied for — it's the only reliable
-  // record of what that balance actually was, since the old loan's own
-  // remaining_balance is intentionally zeroed once this renewal is
-  // disbursed (so it stops double-counting as still-outstanding). "Actual
-  // balance" and "Beginning Balance" both refer to that same captured
-  // figure; First Payment is a separate, independent deduction (the loan's
-  // own daily payment amount) — same two-separate-deductions model the
-  // Loan Agreement document uses.
-  const actualBalance = Number(loan.offset_balance) || 0;
-  const beginningBalance = Number(loan.offset_balance) || 0;
+  // The renewal table reads top to bottom as one computation on THIS loan:
+  //   Actual balance from the date of loan = total payable (loan + interest)
+  //   Less: First Payment                  = the day-one collection
+  //   Beginning Balance                    = what the Customer List starts at
+  // Both "Actual balance" and "Beginning Balance" used to print the old
+  // loan's offset_balance, so the table showed e.g. 5,500 - 500 = 5,500
+  // (Kat, Nov 30 2026, Custorio Joenalyn). Beginning Balance is recomputed
+  // the same way renewal/approval sets remaining_balance (total_payable -
+  // first payment), not read from remaining_balance, which payments lower.
+  // The old loan's offset is printed on the Loan Agreement.
+  const actualBalance = Number(loan.total_payable) || 0;
   const firstPayment = isRenewal
     ? (loan.daily_payment != null && Number(loan.daily_payment) > 0
       ? Number(loan.daily_payment)
       : (loan.term_days > 0 ? Number(loan.total_payable) / loan.term_days : 0))
     : 0;
+  const beginningBalance = Math.max(0, Math.round((actualBalance - firstPayment) * 100) / 100);
 
   const voucherData = {
     voucherNumber,
