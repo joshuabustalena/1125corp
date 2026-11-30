@@ -82,6 +82,8 @@ export default function LoanDetailPage() {
   const [declineReason, setDeclineReason] = useState('');
   const [declining, setDeclining] = useState(false);
   const [successorLoan, setSuccessorLoan] = useState<any>(null);
+  const [openPredecessor, setOpenPredecessor] = useState<{ id: string; loan_number: string; status: string; remaining_balance: number } | null>(null);
+  const [closingPredecessor, setClosingPredecessor] = useState(false);
   const [disbursing, setDisbursing] = useState(false);
   const [collateral, setCollateral] = useState<any[]>([]);
   const [collateralDialogOpen, setCollateralDialogOpen] = useState(false);
@@ -171,7 +173,46 @@ export default function LoanDetailPage() {
       setSuccessorLoan(null);
     }
 
+    // A disbursed renewal whose previous loan is still open: the close-out
+    // in handleDisburse failed (Custorio Joenalyn, Nov 30 2026, the day the
+    // database was timing out), so the old balance counted twice on the
+    // Dashboard and Collection List. Surfaced here so it can be closed.
+    if (l.data?.renewed_from_loan_id && l.data?.disbursed_at) {
+      // Only a predecessor still carrying a balance on the books: one already
+      // 'paid' (settled in full before the renewal, e.g. Alban, Lingad) has
+      // nothing counted twice and is left alone.
+      const { data: prev } = await supabase.from('loans').select('id, loan_number, status, remaining_balance').eq('id', l.data.renewed_from_loan_id).maybeSingle();
+      setOpenPredecessor(prev && (prev.status === 'active' || prev.status === 'overdue') && Number(prev.remaining_balance) > 0 ? prev : null);
+    } else {
+      setOpenPredecessor(null);
+    }
+
     setLoading(false);
+  }
+
+  // Marks the loan a renewal replaced as renewed with a zero balance, its
+  // offset having moved into the new loan. Retried, since a lost close-out
+  // leaves the old balance counted twice and nothing else would notice.
+  async function closePreviousLoan(prevId: string): Promise<boolean> {
+    for (let attempt = 0; attempt < 3; attempt++) {
+      const { data, error } = await supabase.from('loans').update({ status: 'renewed', remaining_balance: 0 }).eq('id', prevId).select('id');
+      if (!error && data && data.length > 0) return true;
+      await new Promise(r => setTimeout(r, 800 * (attempt + 1)));
+    }
+    return false;
+  }
+
+  async function handleClosePreviousLoan() {
+    if (!openPredecessor) return;
+    setClosingPredecessor(true);
+    const ok = await closePreviousLoan(openPredecessor.id);
+    if (ok) {
+      toast({ title: 'Previous loan closed', description: `${openPredecessor.loan_number} is now marked renewed with a zero balance.` });
+      setOpenPredecessor(null);
+    } else {
+      toast({ title: 'Could not close previous loan', description: 'Please retry in a moment.', variant: 'destructive' });
+    }
+    setClosingPredecessor(false);
   }
 
   useEffect(() => {
@@ -826,8 +867,12 @@ export default function LoanDetailPage() {
       // The old loan's remaining balance was rolled into this new loan as
       // its offset_balance — it isn't a separate outstanding debt anymore,
       // so it must not keep showing (or counting toward Total Receivable)
-      // as if it were still owed on its own.
-      await supabase.from('loans').update({ status: 'renewed', remaining_balance: 0 }).eq('id', loan.renewed_from_loan_id);
+      // as if it were still owed on its own. This used to be fire-and-forget;
+      // when it failed the old balance silently counted twice.
+      const closed = await closePreviousLoan(loan.renewed_from_loan_id);
+      if (!closed) {
+        toast({ title: 'Previous loan still open', description: 'The renewal was released, but the old loan could not be closed. Use "Close Previous Loan" on this page.', variant: 'destructive' });
+      }
     }
 
     const { error: voucherError } = await supabase.from('cash_vouchers').insert({
@@ -1150,6 +1195,12 @@ export default function LoanDetailPage() {
             drop mid-disbursement, worse during high-traffic stretches like
             month-end) — self-service retry instead of a manual SQL
             backfill each time. See postDisbursementLedgerEntry. */}
+        {openPredecessor && canDisburse && (
+          <Button size="sm" variant="outline" className="text-destructive hover:text-destructive border-destructive/40" onClick={handleClosePreviousLoan} disabled={closingPredecessor}>
+            {closingPredecessor ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <AlertTriangle className="w-4 h-4 mr-2" />}
+            Close Previous Loan ({openPredecessor.loan_number})
+          </Button>
+        )}
         {hasJournalEntry === false && canDisburse && (
           <Button size="sm" variant="outline" className="text-destructive hover:text-destructive border-destructive/40" onClick={handlePostMissingJournalEntry} disabled={postingLedger}>
             {postingLedger ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <AlertTriangle className="w-4 h-4 mr-2" />}
