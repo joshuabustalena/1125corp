@@ -65,8 +65,17 @@ export async function checkDueDateAlerts(): Promise<void> {
       // landed (see fix_duplicate_notifications.sql). The unique index
       // that migration adds is what actually closes that race; this just
       // makes hitting it a silent no-op instead of a console error.
-      await supabase.from('notifications').upsert(toInsert, { onConflict: 'loan_id,type', ignoreDuplicates: true });
-      for (const n of toInsert) {
+      // Push only for the rows this call actually inserted. With
+      // ignoreDuplicates the returned rows are the new ones; a duplicate
+      // another session already inserted comes back absent, and a failed
+      // upsert (e.g. the Nov 30 400: no index matching ON CONFLICT) returns
+      // none, so it can't push the same alert on every page load.
+      const { data: inserted, error } = await supabase
+        .from('notifications')
+        .upsert(toInsert, { onConflict: 'loan_id,type', ignoreDuplicates: true })
+        .select('recipient_type, branch_id, type, message, loan_id');
+      if (error) return;
+      for (const n of inserted ?? []) {
         sendPushNotification({ recipientType: n.recipient_type, branchId: n.branch_id ?? undefined, title: n.type === 'overdue' ? 'Loan Overdue' : 'Loan Due Soon', body: n.message, url: `/loans/${n.loan_id}` });
       }
     }
