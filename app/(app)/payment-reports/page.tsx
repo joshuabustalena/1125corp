@@ -109,7 +109,17 @@ export default function PaymentReportsPage() {
     }
 
     try {
-      setPayments(await selectAllRows<any>(buildQuery));
+      // Same order as the Collection List (Kat, Dec 2026): within each day,
+      // by area, then by customer "Last, First" alphabetically, so a day's
+      // report reads down the collector's own sheet. Newest day first.
+      const rows = await selectAllRows<any>(buildQuery);
+      const nameOf = (p: any) => formatCustomerName(p.customers?.first_name, p.customers?.last_name);
+      rows.sort((a, b) =>
+        String(b.payment_date).localeCompare(String(a.payment_date))
+        || (a.customers?.branches?.name ?? '').localeCompare(b.customers?.branches?.name ?? '')
+        || (a.customers?.areas?.name ?? '').localeCompare(b.customers?.areas?.name ?? '', undefined, { numeric: true })
+        || nameOf(a).localeCompare(nameOf(b)));
+      setPayments(rows);
     } catch (err: any) {
       toast({ title: 'Error', description: err?.message ?? 'Could not load the report', variant: 'destructive' });
       setPayments([]);

@@ -61,6 +61,10 @@ export interface IncentiveInputs {
   marketTargetRate: number;
   performanceIncentive: number;
   overdueCollectionIncentive: number;
+  // Kat (Dec 2026): the Total Incentive typed in by hand instead of the
+  // system's computation. null or missing (statements saved before this) =
+  // system generated.
+  incentiveOverride?: number | null;
 }
 
 export interface IncentiveResult {
@@ -77,6 +81,10 @@ export interface IncentiveResult {
   eligible: boolean;
   ineligibleReasons: string[];
   missingFactor: boolean;
+  // Set when the Total Incentive was typed in by hand; systemIncentive is
+  // what the computation gave, kept for reference.
+  manual?: boolean;
+  systemIncentive?: number;
 }
 
 function money(n: number): number {
@@ -102,7 +110,23 @@ function factorValue(row: FactorRow | null): number | null {
   return row && row.value != null ? Number(row.value) : null;
 }
 
+// A manual amount replaces the Total Incentive (the 25% is still withheld from
+// it); the breakdown lines stay as computed. It also stands in for a missing
+// factor or failed eligibility, since the amount was decided by hand.
 export function computeIncentive(type: IncentiveType, inputs: IncentiveInputs, factors: FactorRow[]): IncentiveResult {
+  const system = computeSystemIncentive(type, inputs, factors);
+  if (inputs.incentiveOverride == null) return system;
+  const totalIncentive = money(Math.max(0, Number(inputs.incentiveOverride) || 0));
+  const withheld = money(totalIncentive * WITHHELD_RATE);
+  return {
+    ...system,
+    totalIncentive, withheld, netIncentive: money(totalIncentive - withheld),
+    eligible: true, ineligibleReasons: [], missingFactor: false,
+    manual: true, systemIncentive: system.totalIncentive,
+  };
+}
+
+function computeSystemIncentive(type: IncentiveType, inputs: IncentiveInputs, factors: FactorRow[]): IncentiveResult {
   const finish = (r: Omit<IncentiveResult, 'withheld' | 'netIncentive'>): IncentiveResult => {
     const withheld = money(r.totalIncentive * WITHHELD_RATE);
     return { ...r, withheld, netIncentive: money(r.totalIncentive - withheld) };
@@ -335,6 +359,7 @@ export function prefillStatement(emp: IncentiveEmployee, data: IncentiveMonthDat
   const blank: IncentiveInputs = {
     overdue: 0, receivable: 0, totalRelease: 0, collection: 0, scopeRelease: 0, oneMillionOverride: null,
     businessDays: businessDaysIn(month), marketTargetRate: 0, performanceIncentive: 0, overdueCollectionIncentive: 0,
+    incentiveOverride: null,
   };
   const branchId = emp.branch_id;
   const inBranch = (l: any) => l.branch_id === branchId;

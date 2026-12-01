@@ -20,7 +20,6 @@ import { StatCard } from '@/components/dashboard/stat-card';
 import { IncentiveDocument } from '@/components/incentive-document';
 import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/lib/auth-context';
-import { hasPermission, isReadOnly } from '@/lib/permissions';
 import { supabase } from '@/lib/supabase/client';
 import { selectAllRows } from '@/lib/db-chunk';
 import { RELEASED_LOAN_STATUSES } from '@/lib/collections';
@@ -57,12 +56,16 @@ function toForm(i: IncentiveInputs): Form {
     marketTargetRate: i.marketTargetRate ? String(i.marketTargetRate) : '',
     performanceIncentive: String(i.performanceIncentive),
     overdueCollectionIncentive: i.overdueCollectionIncentive ? String(i.overdueCollectionIncentive) : '',
+    incentiveOverride: i.incentiveOverride == null ? '' : String(i.incentiveOverride),
   };
 }
 
-function fromForm(f: Form): IncentiveInputs {
+// manual: the "Manual amount" toggle. While it's on, an empty box counts as
+// ₱0 rather than flipping back to the system's figure.
+function fromForm(f: Form, manual: boolean): IncentiveInputs {
   const n = (s: string) => Number(s) || 0;
   return {
+    incentiveOverride: manual ? n(f.incentiveOverride) : null,
     overdue: n(f.overdue), receivable: n(f.receivable), totalRelease: n(f.totalRelease),
     collection: n(f.collection), scopeRelease: n(f.scopeRelease),
     oneMillionOverride: f.oneMillionOverride.trim() === '' ? null : n(f.oneMillionOverride),
@@ -133,10 +136,12 @@ function useDocumentActions(title: () => string) {
 
 export default function IncentivesPage() {
   const { profile } = useAuth();
-  const readOnly = isReadOnly(profile?.permissions, 'payroll');
-  const canManage = hasPermission(profile?.permissions, 'payroll') && !readOnly;
+  // Kat (Dec 2026): only the Administrator reviews incentives. Admin Staff,
+  // who hold the payroll permission, could open statements still in draft;
+  // now they, like everyone, see only their own approved ones. RLS matches
+  // (supabase/incentives_admin_only.sql).
   if (!profile) return null;
-  return canManage || readOnly ? <ManageIncentives canManage={canManage} /> : <MyIncentives />;
+  return profile.role_name === 'Administrator' ? <ManageIncentives canManage /> : <MyIncentives />;
 }
 
 // Everyone else: their own approved statements. RLS is what limits this to
@@ -237,6 +242,7 @@ function ManageIncentives({ canManage }: { canManage: boolean }) {
 
   const [editing, setEditing] = useState<Row | null>(null);
   const [form, setForm] = useState<Form | null>(null);
+  const [manualIncentive, setManualIncentive] = useState(false);
   const [saving, setSaving] = useState(false);
   const [factorsOpen, setFactorsOpen] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<Row | null>(null);
@@ -333,9 +339,20 @@ function ManageIncentives({ canManage }: { canManage: boolean }) {
   function openEditor(row: Row) {
     setEditing(row);
     setForm(toForm(row.inputs));
+    setManualIncentive(row.inputs.incentiveOverride != null);
   }
 
-  const liveInputs = form ? fromForm(form) : null;
+  // Switching to Manual starts the box at the system's figure.
+  function setIncentiveMode(manual: boolean) {
+    if (!editing || !form) return;
+    if (manual && !manualIncentive) {
+      const system = computeIncentive(editing.type, fromForm(form, false), factors).totalIncentive;
+      setForm({ ...form, incentiveOverride: String(system) });
+    }
+    setManualIncentive(manual);
+  }
+
+  const liveInputs = form ? fromForm(form, manualIncentive) : null;
   const liveResult = editing && liveInputs
     ? (editing.statement?.status === 'approved' ? editing.result : computeIncentive(editing.type, liveInputs, factors))
     : null;
@@ -466,6 +483,7 @@ function ManageIncentives({ canManage }: { canManage: boolean }) {
     if (!editing || !monthData) return;
     const prefill = prefillStatement(editing.employee, monthData, month);
     if (prefill) setForm(toForm(prefill.inputs));
+    setManualIncentive(false);
   }
 
   const field = (key: keyof IncentiveInputs, label: string, hint?: string) => (
@@ -558,6 +576,7 @@ function ManageIncentives({ canManage }: { canManage: boolean }) {
                               ? <Badge variant="secondary">Draft</Badge>
                               : <Badge variant="outline">Not started</Badge>}
                           {!r.result.eligible && <Badge variant="outline" className="text-warning border-warning/40">Not eligible</Badge>}
+                          {r.result.manual && <Badge variant="outline">Manual</Badge>}
                           {r.result.missingFactor && <Badge variant="outline" className="text-destructive border-destructive/40">Factor missing</Badge>}
                         </div>
                       </TableCell>
@@ -634,6 +653,22 @@ function ManageIncentives({ canManage }: { canManage: boolean }) {
                     </div>
                   </>
                 )}
+
+                <div className="rounded-lg border border-border p-3 space-y-3">
+                  <p className="text-sm font-medium">Total Incentive</p>
+                  <div className="flex gap-2">
+                    <Button type="button" size="sm" variant={manualIncentive ? 'outline' : 'default'} disabled={formLocked} onClick={() => setIncentiveMode(false)}>System generated</Button>
+                    <Button type="button" size="sm" variant={manualIncentive ? 'default' : 'outline'} disabled={formLocked} onClick={() => setIncentiveMode(true)}>Manual amount</Button>
+                  </div>
+                  {manualIncentive
+                    ? (
+                      <>
+                        {field('incentiveOverride', 'Amount', '25% is still withheld from it.')}
+                        <p className="text-xs text-muted-foreground -mt-1">System generated: {formatCurrency(liveResult.systemIncentive ?? 0)}</p>
+                      </>
+                    )
+                    : <p className="text-xs text-muted-foreground -mt-1">Computed from the figures above: {formatCurrency(liveResult.totalIncentive)}</p>}
+                </div>
 
                 {liveResult.missingFactor && (
                   <div className="rounded-lg border border-destructive/40 bg-destructive/10 p-3 text-sm text-destructive">
