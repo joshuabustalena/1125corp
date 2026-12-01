@@ -61,10 +61,12 @@ export interface IncentiveInputs {
   marketTargetRate: number;
   performanceIncentive: number;
   overdueCollectionIncentive: number;
-  // Kat (Dec 2026): the Total Incentive typed in by hand instead of the
-  // system's computation. null or missing (statements saved before this) =
-  // system generated.
-  incentiveOverride?: number | null;
+  // Kat (Dec 2026): the Release and Collection Incentive typed in by hand
+  // instead of computed; the Total still follows from them. null or missing
+  // (statements saved before this) = system generated. A Cashier's single
+  // Incentive uses releaseIncentiveOverride.
+  releaseIncentiveOverride?: number | null;
+  collectionIncentiveOverride?: number | null;
 }
 
 export interface IncentiveResult {
@@ -81,10 +83,11 @@ export interface IncentiveResult {
   eligible: boolean;
   ineligibleReasons: string[];
   missingFactor: boolean;
-  // Set when the Total Incentive was typed in by hand; systemIncentive is
-  // what the computation gave, kept for reference.
+  // Set when the Release/Collection Incentive were typed in by hand; the
+  // system's own figures are kept for reference.
   manual?: boolean;
-  systemIncentive?: number;
+  systemReleaseIncentive?: number;
+  systemCollectionIncentive?: number;
 }
 
 function money(n: number): number {
@@ -110,19 +113,35 @@ function factorValue(row: FactorRow | null): number | null {
   return row && row.value != null ? Number(row.value) : null;
 }
 
-// A manual amount replaces the Total Incentive (the 25% is still withheld from
-// it); the breakdown lines stay as computed. It also stands in for a missing
-// factor or failed eligibility, since the amount was decided by hand.
+// Manual amounts replace the Release and Collection Incentive, and the Total
+// is added up from them the same way as always (Kat, Dec 2026): a Collector's
+// or Branch Manager's still takes the higher of that and the 1M Incentive, a
+// Proxy's still adds Performance and Overdue Collection. 25% is withheld as
+// usual. Manual amounts also stand in for a missing factor or failed
+// eligibility, since they were decided by hand.
 export function computeIncentive(type: IncentiveType, inputs: IncentiveInputs, factors: FactorRow[]): IncentiveResult {
   const system = computeSystemIncentive(type, inputs, factors);
-  if (inputs.incentiveOverride == null) return system;
-  const totalIncentive = money(Math.max(0, Number(inputs.incentiveOverride) || 0));
+  const rOverride = inputs.releaseIncentiveOverride;
+  const cOverride = inputs.collectionIncentiveOverride;
+  if (rOverride == null && cOverride == null) return system;
+  // A Cashier's one Incentive is the system's total (no release/collection split).
+  const systemRelease = type === 'cashier' ? system.totalIncentive : system.releaseIncentive;
+  const releaseIncentive = money(Math.max(0, Number(rOverride ?? systemRelease) || 0));
+  const collectionIncentive = type === 'cashier' ? 0 : money(Math.max(0, Number(cOverride ?? system.collectionIncentive) || 0));
+  const totalIncentive = money(
+    type === 'cashier' ? releaseIncentive
+      : type === 'proxy' ? releaseIncentive + inputs.performanceIncentive + collectionIncentive + inputs.overdueCollectionIncentive
+        : Math.max(releaseIncentive + collectionIncentive, system.oneMillionIncentive),
+  );
   const withheld = money(totalIncentive * WITHHELD_RATE);
   return {
     ...system,
+    releaseIncentive, collectionIncentive,
     totalIncentive, withheld, netIncentive: money(totalIncentive - withheld),
     eligible: true, ineligibleReasons: [], missingFactor: false,
-    manual: true, systemIncentive: system.totalIncentive,
+    manual: true,
+    systemReleaseIncentive: systemRelease,
+    systemCollectionIncentive: system.collectionIncentive,
   };
 }
 
@@ -359,7 +378,7 @@ export function prefillStatement(emp: IncentiveEmployee, data: IncentiveMonthDat
   const blank: IncentiveInputs = {
     overdue: 0, receivable: 0, totalRelease: 0, collection: 0, scopeRelease: 0, oneMillionOverride: null,
     businessDays: businessDaysIn(month), marketTargetRate: 0, performanceIncentive: 0, overdueCollectionIncentive: 0,
-    incentiveOverride: null,
+    releaseIncentiveOverride: null, collectionIncentiveOverride: null,
   };
   const branchId = emp.branch_id;
   const inBranch = (l: any) => l.branch_id === branchId;

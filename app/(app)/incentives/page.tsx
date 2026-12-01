@@ -56,7 +56,8 @@ function toForm(i: IncentiveInputs): Form {
     marketTargetRate: i.marketTargetRate ? String(i.marketTargetRate) : '',
     performanceIncentive: String(i.performanceIncentive),
     overdueCollectionIncentive: i.overdueCollectionIncentive ? String(i.overdueCollectionIncentive) : '',
-    incentiveOverride: i.incentiveOverride == null ? '' : String(i.incentiveOverride),
+    releaseIncentiveOverride: i.releaseIncentiveOverride == null ? '' : String(i.releaseIncentiveOverride),
+    collectionIncentiveOverride: i.collectionIncentiveOverride == null ? '' : String(i.collectionIncentiveOverride),
   };
 }
 
@@ -65,7 +66,8 @@ function toForm(i: IncentiveInputs): Form {
 function fromForm(f: Form, manual: boolean): IncentiveInputs {
   const n = (s: string) => Number(s) || 0;
   return {
-    incentiveOverride: manual ? n(f.incentiveOverride) : null,
+    releaseIncentiveOverride: manual ? n(f.releaseIncentiveOverride) : null,
+    collectionIncentiveOverride: manual ? n(f.collectionIncentiveOverride) : null,
     overdue: n(f.overdue), receivable: n(f.receivable), totalRelease: n(f.totalRelease),
     collection: n(f.collection), scopeRelease: n(f.scopeRelease),
     oneMillionOverride: f.oneMillionOverride.trim() === '' ? null : n(f.oneMillionOverride),
@@ -339,15 +341,19 @@ function ManageIncentives({ canManage }: { canManage: boolean }) {
   function openEditor(row: Row) {
     setEditing(row);
     setForm(toForm(row.inputs));
-    setManualIncentive(row.inputs.incentiveOverride != null);
+    setManualIncentive(row.inputs.releaseIncentiveOverride != null || row.inputs.collectionIncentiveOverride != null);
   }
 
-  // Switching to Manual starts the box at the system's figure.
+  // Switching to Manual starts the boxes at the system's figures.
   function setIncentiveMode(manual: boolean) {
     if (!editing || !form) return;
     if (manual && !manualIncentive) {
-      const system = computeIncentive(editing.type, fromForm(form, false), factors).totalIncentive;
-      setForm({ ...form, incentiveOverride: String(system) });
+      const system = computeIncentive(editing.type, fromForm(form, false), factors);
+      setForm({
+        ...form,
+        releaseIncentiveOverride: String(editing.type === 'cashier' ? system.totalIncentive : system.releaseIncentive),
+        collectionIncentiveOverride: String(system.collectionIncentive),
+      });
     }
     setManualIncentive(manual);
   }
@@ -655,19 +661,24 @@ function ManageIncentives({ canManage }: { canManage: boolean }) {
                 )}
 
                 <div className="rounded-lg border border-border p-3 space-y-3">
-                  <p className="text-sm font-medium">Total Incentive</p>
+                  <p className="text-sm font-medium">{editing.type === 'cashier' ? 'Incentive' : 'Release & Collection Incentive'}</p>
                   <div className="flex gap-2">
                     <Button type="button" size="sm" variant={manualIncentive ? 'outline' : 'default'} disabled={formLocked} onClick={() => setIncentiveMode(false)}>System generated</Button>
                     <Button type="button" size="sm" variant={manualIncentive ? 'default' : 'outline'} disabled={formLocked} onClick={() => setIncentiveMode(true)}>Manual amount</Button>
                   </div>
                   {manualIncentive
                     ? (
-                      <>
-                        {field('incentiveOverride', 'Amount', '25% is still withheld from it.')}
-                        <p className="text-xs text-muted-foreground -mt-1">System generated: {formatCurrency(liveResult.systemIncentive ?? 0)}</p>
-                      </>
+                      editing.type === 'cashier' ? (
+                        field('releaseIncentiveOverride', 'Incentive', `System generated: ${formatCurrency(liveResult.systemReleaseIncentive ?? 0)}`)
+                      ) : (
+                        <div className="grid grid-cols-2 gap-3">
+                          {field('releaseIncentiveOverride', 'Release Incentive', `System: ${formatCurrency(liveResult.systemReleaseIncentive ?? 0)}`)}
+                          {field('collectionIncentiveOverride', 'Collection Incentive', `System: ${formatCurrency(liveResult.systemCollectionIncentive ?? 0)}`)}
+                        </div>
+                      )
                     )
-                    : <p className="text-xs text-muted-foreground -mt-1">Computed from the figures above: {formatCurrency(liveResult.totalIncentive)}</p>}
+                    : <p className="text-xs text-muted-foreground -mt-1">Computed from the figures above.</p>}
+                  <p className="text-sm">Total Incentive: <span className="font-semibold">{formatCurrency(liveResult.totalIncentive)}</span> <span className="text-xs text-muted-foreground">(25% withheld: {formatCurrency(liveResult.withheld)})</span></p>
                 </div>
 
                 {liveResult.missingFactor && (
