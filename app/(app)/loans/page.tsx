@@ -633,10 +633,44 @@ export default function LoansPage() {
       supabase.from('journal_entries').select('id', { count: 'exact', head: true }).eq('source_id', deleteTarget.id),
     ]);
     const neverReleased = ['pending', 'approved', 'declined'].includes(current?.status ?? '');
+
+    // A loan released by mistake (Kat, Dec 2026: Manalo, Lucila). The delete
+    // has to undo the release too, all or nothing, so it's one database
+    // function (supabase/add_delete_released_loan.sql): the release entry and
+    // cash voucher go, and the loan it renewed is reopened with its balance.
+    // Payments must be deleted first, one by one, since each also moves the
+    // collector's remittance balance.
+    if (current?.disbursed_at && (current.status === 'active' || current.status === 'overdue')) {
+      if ((paymentCount ?? 0) > 0) {
+        toast({
+          title: 'Delete its payments first',
+          description: `${deleteTarget.loan_number} has ${paymentCount} payment${paymentCount === 1 ? '' : 's'}. Open the loan, delete ${paymentCount === 1 ? 'it' : 'them'} under Payment History, then delete the loan.`,
+          variant: 'destructive',
+        });
+        setDeleting(false);
+        setDeleteTarget(null);
+        return;
+      }
+      const { data: undone, error: undoError } = await supabase.rpc('delete_released_loan', { p_loan_id: deleteTarget.id }).single();
+      if (undoError) {
+        toast({ title: 'Loan not deleted', description: undoError.message, variant: 'destructive' });
+      } else {
+        const r = undone as { reopened_loan_number: string | null; reopened_balance: number | null };
+        toast({
+          title: 'Loan deleted',
+          description: `${deleteTarget.loan_number}'s release entry and cash voucher were removed.${r?.reopened_loan_number ? ` ${r.reopened_loan_number} is open again with ${formatCurrency(Number(r.reopened_balance) || 0)}.` : ''}`,
+        });
+        setDeleteTarget(null);
+        loadLoans();
+      }
+      setDeleting(false);
+      return;
+    }
+
     if (!current || current.disbursed_at || !neverReleased || (paymentCount ?? 0) > 0 || (entryCount ?? 0) > 0) {
       toast({
         title: 'Cannot delete this loan',
-        description: `${deleteTarget.loan_number} is already in the books (released, paid, or has payments or journal entries). Deleting it would leave it in the Trial Balance. Use Edit to change its balance or status instead; that posts the matching entry.`,
+        description: `${deleteTarget.loan_number} is already in the books (paid, renewed, written off, or has payments or journal entries). Deleting it would leave it in the Trial Balance. Use Edit to change its balance or status instead; that posts the matching entry.`,
         variant: 'destructive',
       });
       setDeleting(false);
@@ -1204,7 +1238,7 @@ export default function LoansPage() {
           <DialogHeader>
             <DialogTitle>Delete Loan</DialogTitle>
             <DialogDescription>
-              Are you sure you want to delete {deleteTarget?.loan_number}? Only an application that was never released can be deleted; a released loan has to be changed through Edit so the books stay matched. This action cannot be undone.
+              Are you sure you want to delete {deleteTarget?.loan_number}? For a loan that was already released, this also removes its release journal entry and cash voucher, and reopens the loan it renewed with the balance that was offset. Its payments have to be deleted first. A paid, renewed or written-off loan can&apos;t be deleted. This action cannot be undone.
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
