@@ -284,7 +284,10 @@
    list going down the page. Each panel fills the screen: the photo takes
    whatever height the text leaves, and the text sizes follow the screen
    height so a panel also fits a small phone. --hs-bar is the height of the
-   Call / Inquire bar fixed to the bottom of the screen on phones. */
+   Call / Inquire bar fixed to the bottom of the screen on phones.
+   --hs-head-h and --hs-row-h (set by site-motion.tsx) are the tallest
+   headline and list row, so every panel has the same lines at the same
+   height and the panels line up as they pass. */
 @media (max-width: 1023.98px) {
   .site-1125 .site-hs-on { --hs-bar: 0px; height: 100svh; }
   .site-1125 .site-hs-on .site-hscroll-track { display: flex; width: max-content; height: 100%; will-change: transform; }
@@ -298,9 +301,9 @@
   .site-1125 .site-hs-on .site-hs-copy { display: block; flex: none; padding-top: clamp(1rem, 3svh, 2rem); padding-bottom: calc(var(--hs-bar) + clamp(1rem, 2.6svh, 1.75rem)); }
   .site-1125 .site-hs-on .site-hs-num { display: block; font-size: clamp(2rem, 6svh, 3.75rem); line-height: 1; }
   .site-1125 .site-hs-on .site-hs-body { margin-top: clamp(0.6rem, 2svh, 1.5rem); }
-  .site-1125 .site-hs-on .site-hs-head { margin-top: clamp(0.6rem, 1.6svh, 1.25rem); font-size: clamp(1.45rem, 3.6svh, 2.25rem); }
+  .site-1125 .site-hs-on .site-hs-head { margin-top: clamp(0.6rem, 1.6svh, 1.25rem); font-size: clamp(1.45rem, 3.6svh, 2.25rem); min-height: var(--hs-head-h, 0px); }
   .site-1125 .site-hs-on .site-hs-list { margin-top: clamp(0.8rem, 2.2svh, 1.75rem); }
-  .site-1125 .site-hs-on .site-hs-list > li { padding-top: clamp(0.5rem, 1.5svh, 1rem); padding-bottom: clamp(0.5rem, 1.5svh, 1rem); }
+  .site-1125 .site-hs-on .site-hs-list > li { padding-top: clamp(0.5rem, 1.5svh, 1rem); padding-bottom: clamp(0.5rem, 1.5svh, 1rem); min-height: var(--hs-row-h, 0px); }
 
   .site-1125 .site-hs-on .site-hs-cta { width: 100vw; padding-top: 6.5rem; padding-bottom: calc(var(--hs-bar) + 2rem); }
 }

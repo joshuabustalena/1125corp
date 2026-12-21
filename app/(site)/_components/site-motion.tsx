@@ -170,8 +170,34 @@ export function SiteMotion() {
       const section = root.querySelector<HTMLElement>('[data-hscroll]');
       const track = section?.querySelector<HTMLElement>('[data-hscroll-track]');
       const horizontal = !!section && !!track && (desktop || smallestScreenHeight() >= 640);
+      const undo: Array<() => void> = [];
       if (horizontal && section && track) {
         section.classList.add('site-hs-on');
+        undo.push(() => section.classList.remove('site-hs-on'));
+
+        // Below desktop the panels pass side by side, so their parts have to
+        // line up from one panel to the next. Every headline is given the
+        // height of the tallest headline and every list row the height of the
+        // tallest row; the photos, which take the space left, then match too.
+        if (!desktop) {
+          const tallest = (selector: string) => Math.ceil(Math.max(0, ...all(selector).map((el) => el.getBoundingClientRect().height)));
+          const equalize = () => {
+            section.style.setProperty('--hs-head-h', '0px');
+            section.style.setProperty('--hs-row-h', '0px');
+            const head = tallest('.site-hs-head');
+            const row = tallest('.site-hs-list > li');
+            section.style.setProperty('--hs-head-h', `${head}px`);
+            section.style.setProperty('--hs-row-h', `${row}px`);
+          };
+          equalize();
+          // Again whenever the page is measured again (fonts arriving, a resize).
+          ScrollTrigger.addEventListener('refreshInit', equalize);
+          undo.push(() => {
+            ScrollTrigger.removeEventListener('refreshInit', equalize);
+            section.style.removeProperty('--hs-head-h');
+            section.style.removeProperty('--hs-row-h');
+          });
+        }
         const distance = () => Math.max(0, track.scrollWidth - window.innerWidth);
         // refreshPriority: this pin adds height to the page, so it is measured
         // before the effects further down, which then start in the right place.
@@ -234,7 +260,7 @@ export function SiteMotion() {
         gsap.from(el.querySelectorAll('span'), { yPercent: 100, duration: 1.4, ease: 'power4.out', stagger: 0.08, scrollTrigger: { trigger: el, start: 'top 95%', once: true } });
       });
 
-      return () => section?.classList.remove('site-hs-on');
+      return () => undo.forEach((fn) => fn());
     });
 
     const refresh = () => ScrollTrigger.refresh();
