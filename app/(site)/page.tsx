@@ -100,7 +100,7 @@ export default function HomePage() {
       <SiteHeader />
 
       <main id="main">
-        {/* ================= Hero: a flat navy block beside a full-height photo ================= */}
+        {/* ================= Hero: a flat navy block beside a photo and the Mission / Vision ================= */}
         <section id="top" className="site-on-dark relative grid overflow-hidden bg-site-brand pt-[4.5rem] text-site-white lg:min-h-[100svh] lg:grid-cols-[1.08fr_0.92fr]">
           <div className="flex flex-col justify-between gap-12 px-5 pb-10 pt-10 sm:px-10 lg:pb-12 lg:pt-14" data-hero-copy>
             <div className="flex items-center justify-between gap-6" data-hero-fade>
@@ -126,12 +126,19 @@ export default function HomePage() {
               </div>
             </div>
           </div>
-          <div className="relative min-h-[60svh] overflow-hidden lg:min-h-0" data-hero-photo>
+          {/* The photo, with the company's Mission and Vision written over it. A navy
+              shade, heavier toward the bottom where the words are, keeps them readable. */}
+          <div className="relative flex min-h-[60svh] flex-col justify-end overflow-hidden lg:min-h-0" data-hero-photo>
             <img src={SITE_IMAGES.hero.src} alt={SITE_IMAGES.hero.alt} width={SITE_IMAGES.hero.width} height={SITE_IMAGES.hero.height} decoding="async" className="absolute inset-0 h-full w-full object-cover" />
-            <p className="absolute bottom-0 left-0 bg-site-bg px-5 py-4 text-site-ink sm:px-7 sm:py-5">
-              <span className="site-h3 block text-xl italic sm:text-2xl">Hulog araw-araw.</span>
-              <span className="mt-1 block text-sm text-site-muted">May resibo ang bawat bayad.</span>
-            </p>
+            <div className="absolute inset-0 bg-gradient-to-t from-site-deep via-site-deep/80 via-65% to-site-deep/25 min-[1500px]:via-45%" aria-hidden="true" />
+            <div className="relative grid gap-x-12 gap-y-9 px-5 pb-10 pt-40 text-site-white sm:px-10 lg:pb-12 lg:pt-24 min-[1500px]:grid-cols-2">
+              {[{ label: 'Mission', text: SITE.mission }, { label: 'Vision', text: SITE.vision }].map((item) => (
+                <div key={item.label} className="border-t border-site-white/35 pt-6" data-hero-fade>
+                  <h2 className="site-h3 text-3xl italic text-site-white sm:text-4xl">{item.label}</h2>
+                  <p className="mt-4 max-w-xl leading-relaxed text-site-white/90">{item.text}</p>
+                </div>
+              ))}
+            </div>
           </div>
         </section>
 

@@ -13,6 +13,11 @@ export const SITE = {
   name: COMPANY_NAME_DISPLAY,
   shortName: '1125',
   tagline: 'Dagdag-puhunan para sa maliliit na negosyo sa Bataan',
+  // The company's own Mission and Vision, word for word.
+  mission:
+    'To empower micro businesses by providing accessible and flexible loan solutions that serve as an alternative source of capital, fostering growth and creating job opportunities that contribute to the economic well-being of our communities.',
+  vision:
+    'To be the leading lending partner for micro businesses, driving economic development through innovative financial solutions, and ensuring that every entrepreneur has the opportunity to thrive, thus enriching the lives of individuals and strengthening communities.',
   phoneDisplay: balanga.contact,
   phoneHref: `tel:+63${balanga.contact.replace(/\D/g, '').replace(/^0/, '')}`,
   smsHref: `sms:+63${balanga.contact.replace(/\D/g, '').replace(/^0/, '')}`,
