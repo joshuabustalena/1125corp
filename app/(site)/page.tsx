@@ -205,31 +205,32 @@ export default function HomePage() {
           </div>
         </section>
 
-        {/* ================= 02 For your business: pinned, moves sideways ================= */}
+        {/* ================= 02 For your business: pinned, moves sideways (desktop, and phones
+            and tablets tall enough to hold a panel; site-motion.tsx switches it on) ================= */}
         <section id="negosyo" className="relative overflow-hidden bg-site-bg lg:h-[100svh]" data-hscroll>
           <div className="site-hscroll-track lg:h-full" data-hscroll-track>
-            <div className="flex flex-col justify-between px-5 pb-12 pt-24 sm:px-10 lg:w-[40vw] lg:py-28">
-              <p className="site-label text-site-brand">02 — For your business</p>
+            <div className="site-hs-intro flex flex-col justify-between px-5 pb-12 pt-24 sm:px-10 lg:w-[40vw] lg:py-28" data-hs-group>
+              <p className="site-label text-site-brand" data-hs-fade>02 — For your business</p>
               <div>
-                <h2 className="site-h2 mt-10 text-site-ink">Saan napupunta ang dagdag-puhunan?</h2>
-                <p className="mt-8 hidden items-center gap-3 text-lg font-semibold text-site-muted lg:flex">Keep scrolling <ArrowRight className="h-5 w-5" aria-hidden="true" /></p>
+                <h2 className="site-h2 mt-10 text-site-ink" data-hs-split>Saan napupunta ang dagdag-puhunan?</h2>
+                <p className="site-hs-hint mt-8 hidden items-center gap-3 text-lg font-semibold text-site-muted lg:flex">Keep scrolling <ArrowRight className="h-5 w-5" aria-hidden="true" /></p>
               </div>
             </div>
 
             {BUSINESSES.map((business, index) => (
-              <article key={business.title} className="grid border-t border-site-line lg:w-[78vw] lg:grid-cols-[1.15fr_0.85fr] lg:border-l lg:border-t-0">
-                <div className="relative h-[68vw] overflow-hidden sm:h-[52vw] lg:h-full">
+              <article key={business.title} className="site-hs-panel grid border-t border-site-line lg:w-[78vw] lg:grid-cols-[1.15fr_0.85fr] lg:border-l lg:border-t-0">
+                <div className="site-hs-photo relative h-[68vw] overflow-hidden sm:h-[52vw] lg:h-full" data-hs-clip>
                   <img src={business.image.src} alt={business.image.alt} width={business.image.width} height={business.image.height} loading="lazy" decoding="async"
                     className="absolute -left-[12%] top-0 h-full w-[124%] max-w-none object-cover" data-hscroll-img />
                 </div>
-                <div className="flex flex-col justify-between px-5 py-10 sm:px-10 lg:py-28">
-                  <span className="site-h3 text-6xl text-site-brand sm:text-8xl">0{index + 1}</span>
-                  <div className="mt-10">
-                    <p className="site-label text-site-muted">{business.title}</p>
-                    <h3 className="site-h3 mt-6 text-3xl text-site-ink sm:text-[2.75rem]">{business.headline}</h3>
-                    <ul className="mt-8">
+                <div className="site-hs-copy flex flex-col justify-between px-5 py-10 sm:px-10 lg:py-28" data-hs-group>
+                  <span className="site-hs-num site-h3 text-6xl text-site-brand sm:text-8xl" data-hs-fade>0{index + 1}</span>
+                  <div className="site-hs-body mt-10">
+                    <p className="site-label text-site-muted" data-hs-fade>{business.title}</p>
+                    <h3 className="site-hs-head site-h3 mt-6 text-3xl text-site-ink sm:text-[2.75rem]" data-hs-fade>{business.headline}</h3>
+                    <ul className="site-hs-list mt-8">
                       {business.points.map((point) => (
-                        <li key={point} className="flex items-center gap-4 border-t border-site-line py-4 text-site-muted last:border-b">
+                        <li key={point} className="flex items-center gap-4 border-t border-site-line py-4 text-site-muted last:border-b" data-hs-fade>
                           <Check className="h-5 w-5 shrink-0 text-site-brand" aria-hidden="true" /> {point}
                         </li>
                       ))}
@@ -239,11 +240,11 @@ export default function HomePage() {
               </article>
             ))}
 
-            <div className="site-on-dark flex flex-col justify-between bg-site-primary px-5 py-16 text-site-white sm:px-10 lg:w-[44vw] lg:py-28">
-              <p className="site-label text-site-accent">Iba ang negosyo mo?</p>
+            <div className="site-hs-cta site-on-dark flex flex-col justify-between bg-site-primary px-5 py-16 text-site-white sm:px-10 lg:w-[44vw] lg:py-28" data-hs-group>
+              <p className="site-label text-site-accent" data-hs-fade>Iba ang negosyo mo?</p>
               <div>
-                <h3 className="site-h2 mt-10">Ikuwento mo sa amin.</h3>
-                <a href="#inquire" className="site-btn site-btn-white mt-10 w-full sm:w-auto">Inquire now <ArrowUpRight className="site-btn-arrow h-5 w-5" aria-hidden="true" /></a>
+                <h3 className="site-h2 mt-10" data-hs-fade>Ikuwento mo sa amin.</h3>
+                <a href="#inquire" data-hs-fade className="site-btn site-btn-white mt-10 w-full sm:w-auto">Inquire now <ArrowUpRight className="site-btn-arrow h-5 w-5" aria-hidden="true" /></a>
               </div>
             </div>
           </div>
@@ -423,9 +424,14 @@ export default function HomePage() {
               <p className="max-w-md text-lg text-site-white/90 sm:text-xl">
                 Iwan ang detalye mo at tatawagan ka ng aming staff. Kung mas gusto mong makipag-usap agad, isang tawag o text lang kami.
               </p>
-              <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+              <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
                 <a href={SITE.phoneHref} className="site-btn site-btn-white">Call: {SITE.phoneDisplay} <Phone className="h-5 w-5" aria-hidden="true" /></a>
                 <a href={SITE.smsHref} className="site-btn site-btn-line-light">Text us <MessageSquare className="h-5 w-5" aria-hidden="true" /></a>
+                {SITE.messengerUrl && (
+                  <a href={SITE.messengerUrl} target="_blank" rel="noopener noreferrer" className="site-btn site-btn-line-light">
+                    Messenger <ArrowUpRight className="site-btn-arrow h-5 w-5" aria-hidden="true" /> <span className="sr-only">(opens in a new tab)</span>
+                  </a>
+                )}
               </div>
             </div>
           </div>
@@ -437,8 +443,8 @@ export default function HomePage() {
 
       {/* ================= Footer ================= */}
       <footer className="site-on-dark overflow-hidden bg-site-primary pb-24 pt-20 text-site-white/75 md:pb-8">
-        <div className={`${wrap} grid gap-12 md:grid-cols-[1.4fr_1fr_1fr]`}>
-          <div>
+        <div className={`${wrap} grid gap-12 md:grid-cols-2 lg:grid-cols-[1.15fr_1fr_1.15fr]`}>
+          <div className="md:col-span-2 lg:col-span-1">
             <p className="site-h3 max-w-md text-3xl text-site-white sm:text-[2.5rem]">{SITE.tagline}.</p>
             {registration.length > 0 && (
               <ul className="mt-6 space-y-1 text-sm">
@@ -457,12 +463,13 @@ export default function HomePage() {
               ))}
             </ul>
           </div>
-          <div>
+          <div className="site-contact-col">
             <h2 className="site-label text-site-accent">Contact us</h2>
             <ul className="mt-5">
               <li><a href={SITE.phoneHref} className="site-link text-site-white">{SITE.phoneDisplay}</a></li>
-              {SITE.email && <li><a href={`mailto:${SITE.email}`} className="site-link text-site-white">{SITE.email}</a></li>}
-              {SITE.facebookUrl && <li><a href={SITE.facebookUrl} target="_blank" rel="noopener noreferrer" className="site-link text-site-white">Facebook</a></li>}
+              {SITE.email && <li><a href={`mailto:${SITE.email}`} className="site-email inline-block py-2.5 font-semibold text-site-white underline decoration-[1.5px] underline-offset-[6px] [overflow-wrap:anywhere]">{SITE.email}</a></li>}
+              {SITE.facebookUrl && <li><a href={SITE.facebookUrl} target="_blank" rel="noopener noreferrer" className="site-link text-site-white">Facebook <ArrowUpRight className="h-4 w-4" aria-hidden="true" /><span className="sr-only">(opens in a new tab)</span></a></li>}
+              {SITE.messengerUrl && <li><a href={SITE.messengerUrl} target="_blank" rel="noopener noreferrer" className="site-link text-site-white">Messenger <ArrowUpRight className="h-4 w-4" aria-hidden="true" /><span className="sr-only">(opens in a new tab)</span></a></li>}
               {SITE.officeHours && <li className="pt-2">{SITE.officeHours}</li>}
             </ul>
           </div>

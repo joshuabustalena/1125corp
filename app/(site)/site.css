@@ -268,11 +268,44 @@
   will-change: transform;
 }
 
-/* ---- Horizontal section: a plain vertical list on phones; on desktop it is
-        pinned and its track is moved sideways by the scroll (site-motion.tsx) ---- */
+/* ---- Horizontal section: pinned, and its track is moved sideways by the
+        scroll (site-motion.tsx). Without JavaScript it is a plain list. ---------- */
 @media (min-width: 1024px) {
   .site-1125 .site-hscroll-track { display: flex; width: max-content; will-change: transform; }
   .site-1125 .site-hscroll-track > * { flex-shrink: 0; }
+}
+/* Reduced motion: nothing moves the track, so let it be scrolled by hand. */
+@media (min-width: 1024px) and (prefers-reduced-motion: reduce) {
+  .site-1125 [data-hscroll] { overflow-x: auto; }
+}
+
+/* Phones and tablets. site-motion.tsx adds .site-hs-on when the screen is tall
+   enough for a panel; until then (and on short screens) the section stays a
+   list going down the page. Each panel fills the screen: the photo takes
+   whatever height the text leaves, and the text sizes follow the screen
+   height so a panel also fits a small phone. --hs-bar is the height of the
+   Call / Inquire bar fixed to the bottom of the screen on phones. */
+@media (max-width: 1023.98px) {
+  .site-1125 .site-hs-on { --hs-bar: 0px; height: 100svh; }
+  .site-1125 .site-hs-on .site-hscroll-track { display: flex; width: max-content; height: 100%; will-change: transform; }
+  .site-1125 .site-hs-on .site-hscroll-track > * { flex-shrink: 0; }
+
+  .site-1125 .site-hs-on .site-hs-intro { width: 100vw; padding-top: 6.5rem; padding-bottom: calc(var(--hs-bar) + 2rem); }
+  .site-1125 .site-hs-on .site-hs-hint { display: flex; font-size: 1rem; }
+
+  .site-1125 .site-hs-on .site-hs-panel { display: flex; flex-direction: column; width: 100vw; height: 100%; border-top: 0; border-left: 1px solid rgb(var(--site-color-line)); }
+  .site-1125 .site-hs-on .site-hs-photo { flex: 1 1 0; min-height: 0; height: auto; }
+  .site-1125 .site-hs-on .site-hs-copy { display: block; flex: none; padding-top: clamp(1rem, 3svh, 2rem); padding-bottom: calc(var(--hs-bar) + clamp(1rem, 2.6svh, 1.75rem)); }
+  .site-1125 .site-hs-on .site-hs-num { display: block; font-size: clamp(2rem, 6svh, 3.75rem); line-height: 1; }
+  .site-1125 .site-hs-on .site-hs-body { margin-top: clamp(0.6rem, 2svh, 1.5rem); }
+  .site-1125 .site-hs-on .site-hs-head { margin-top: clamp(0.6rem, 1.6svh, 1.25rem); font-size: clamp(1.45rem, 3.6svh, 2.25rem); }
+  .site-1125 .site-hs-on .site-hs-list { margin-top: clamp(0.8rem, 2.2svh, 1.75rem); }
+  .site-1125 .site-hs-on .site-hs-list > li { padding-top: clamp(0.5rem, 1.5svh, 1rem); padding-bottom: clamp(0.5rem, 1.5svh, 1rem); }
+
+  .site-1125 .site-hs-on .site-hs-cta { width: 100vw; padding-top: 6.5rem; padding-bottom: calc(var(--hs-bar) + 2rem); }
+}
+@media (max-width: 767.98px) {
+  .site-1125 .site-hs-on { --hs-bar: calc(3.5rem + 1px + max(0.5rem, env(safe-area-inset-bottom))); }
 }
 
 /* ---- Cards that stack as you scroll ---------------------------------------------- */
@@ -321,4 +354,11 @@
   /* The optical size is fixed: left on auto, the letters get wider at small
      sizes and the line would no longer fit on a phone. */
   .site-1125 .site-footer-name { font-size: 10.4cqw; white-space: nowrap; font-optical-sizing: none; font-variation-settings: 'opsz' 144; }
+}
+
+/* The email address is one long word. Where the browser can measure the
+   column it sits in, the address shrinks just enough to stay on one line. */
+@supports (font-size: 1cqw) {
+  .site-1125 .site-contact-col { container-type: inline-size; }
+  .site-1125 .site-email { font-size: min(1.0625rem, 4.85cqw); white-space: nowrap; }
 }

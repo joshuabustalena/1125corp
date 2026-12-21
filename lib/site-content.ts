@@ -17,9 +17,13 @@ export const SITE = {
   phoneHref: `tel:+63${balanga.contact.replace(/\D/g, '').replace(/^0/, '')}`,
   smsHref: `sms:+63${balanga.contact.replace(/\D/g, '').replace(/^0/, '')}`,
 
+  // From the company's Facebook page (given by the client, Dec 21 2026).
+  email: '1125creditcollectionservices@gmail.com' as string | null,
+  facebookUrl: 'https://www.facebook.com/eleven.twentyfiveCCS' as string | null,
+  // Opens a Messenger chat with the same page.
+  messengerUrl: 'https://m.me/eleven.twentyfiveCCS' as string | null,
+
   // To be confirmed by the client (null = hidden on the page).
-  email: null as string | null,
-  facebookUrl: null as string | null,
   officeHours: null as string | null,
   secRegistrationNo: null as string | null,
   certificateOfAuthorityNo: null as string | null,
