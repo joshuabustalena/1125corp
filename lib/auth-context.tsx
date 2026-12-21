@@ -168,7 +168,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       // the server to invalidate this session is not an AuthError, so the
       // client rethrows instead of resolving with {error}. Left uncaught,
       // that used to skip everything below — local state never cleared,
-      // and topbar.tsx's signOut().then(() => router.push('/login')) never
+      // and topbar.tsx's signOut().then(() => router.push('/admin')) never
       // fired, so clicking Logout with a flaky connection did nothing at
       // all with no feedback. What actually matters for this device is
       // that it stops presenting itself as authenticated, which the code

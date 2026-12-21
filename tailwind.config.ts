@@ -14,6 +14,10 @@ const config: Config = {
         'gradient-conic':
           'conic-gradient(from 180deg at 50% 50%, var(--tw-gradient-stops))',
       },
+      fontFamily: {
+        'site-heading': ['var(--font-site-heading)', 'Georgia', 'serif'],
+        'site-body': ['var(--font-site-body)', 'system-ui', 'sans-serif'],
+      },
       borderRadius: {
         lg: 'var(--radius)',
         md: 'calc(var(--radius) - 2px)',
@@ -57,6 +61,29 @@ const config: Config = {
         warning: {
           DEFAULT: 'rgb(var(--warning) / <alpha-value>)',
           foreground: 'rgb(var(--warning-foreground) / <alpha-value>)',
+        },
+        // Public company website only (app/(site)). Semantic tokens defined
+        // in app/(site)/site.css under .site-1125, so none of this touches
+        // the staff system's own theme above.
+        site: {
+          bg: 'rgb(var(--site-color-bg) / <alpha-value>)',
+          surface: 'rgb(var(--site-color-surface) / <alpha-value>)',
+          tint: 'rgb(var(--site-color-tint) / <alpha-value>)',
+          ink: 'rgb(var(--site-color-ink) / <alpha-value>)',
+          muted: 'rgb(var(--site-color-muted) / <alpha-value>)',
+          line: 'rgb(var(--site-color-line) / <alpha-value>)',
+          primary: 'rgb(var(--site-color-primary) / <alpha-value>)',
+          'primary-strong': 'rgb(var(--site-color-primary-strong) / <alpha-value>)',
+          deep: 'rgb(var(--site-color-deep) / <alpha-value>)',
+          'on-primary': 'rgb(var(--site-color-on-primary) / <alpha-value>)',
+          link: 'rgb(var(--site-color-link) / <alpha-value>)',
+          accent: 'rgb(var(--site-color-accent) / <alpha-value>)',
+          'accent-ink': 'rgb(var(--site-color-accent-ink) / <alpha-value>)',
+          'accent-soft': 'rgb(var(--site-color-accent-soft) / <alpha-value>)',
+          brand: 'rgb(var(--site-color-brand) / <alpha-value>)',
+          white: 'rgb(var(--site-white) / <alpha-value>)',
+          success: 'rgb(var(--site-color-success) / <alpha-value>)',
+          danger: 'rgb(var(--site-color-danger) / <alpha-value>)',
         },
         border: 'rgb(var(--border) / <alpha-value>)',
         input: 'rgb(var(--input) / <alpha-value>)',

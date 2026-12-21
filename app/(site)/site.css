@@ -1,0 +1,324 @@
+/*
+  Design tokens for the public company website (app/(site)), in three layers:
+  primitive (raw values) -> semantic (purpose) -> component. Everything is
+  scoped to .site-1125, so the staff system's theme in globals.css is
+  untouched. Colors are "R G B" triplets so Tailwind can apply opacity
+  (tailwind.config.ts maps the semantic layer to bg-site-*, text-site-*).
+
+  Direction: flat blocks of the logo's navy, silver and white, and
+  photographs. No gradients, glows or glass. Large serif headlines (with
+  italics for emphasis) over a plain sans for reading, thin rules, small
+  tracked labels, and motion that follows the scroll (site-motion.tsx).
+*/
+
+.site-1125 {
+  /* ---- 1. Primitive ----------------------------------------------------
+     Navy and silver are sampled from the company logo itself. */
+  --site-navy-950: 4 14 32;
+  --site-navy-900: 11 31 58;   /* the staff system's navy, #0B1F3A */
+  --site-navy-800: 16 42 84;
+  --site-logo-navy: 3 38 92;   /* the logo's numerals and arc */
+  --site-silver-400: 168 178 194;
+  --site-silver-300: 198 206 218;  /* the logo's silver arc */
+  --site-silver-200: 218 224 233;
+  --site-silver-100: 235 238 243;
+  --site-slate-600: 71 85 105; /* 7.6:1 on white */
+  --site-slate-300: 203 213 225;
+  --site-slate-200: 226 232 240;
+  --site-slate-50: 246 247 249;
+  --site-white: 255 255 255;
+  --site-green-600: 22 163 74;
+  --site-red-700: 185 28 28;
+
+  /* ---- 2. Semantic ----------------------------------------------------- */
+  --site-color-bg: var(--site-white);
+  --site-color-surface: var(--site-slate-50);
+  --site-color-tint: var(--site-silver-100);
+  --site-color-ink: var(--site-navy-900);
+  --site-color-muted: var(--site-slate-600);
+  --site-color-line: var(--site-slate-200);
+  --site-color-primary: var(--site-navy-900);
+  --site-color-primary-strong: var(--site-navy-800);
+  --site-color-deep: var(--site-navy-950);
+  --site-color-on-primary: var(--site-white);
+  --site-color-brand: var(--site-logo-navy);
+  --site-color-link: var(--site-logo-navy);
+  --site-color-accent: var(--site-silver-300);    /* accent on navy */
+  --site-color-accent-ink: var(--site-logo-navy);
+  --site-color-accent-soft: var(--site-silver-200);
+  --site-color-success: var(--site-green-600);
+  --site-color-danger: var(--site-red-700);
+
+  --site-radius-control: 0.5rem;
+  --site-radius-card: 0.375rem;
+  --site-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --site-duration: 240ms;
+
+  /* ---- 3. Component ---------------------------------------------------- */
+  --site-btn-height: 3.5rem;   /* 56px touch target */
+  --site-btn-radius: 999px;
+  --site-input-height: 3.5rem;
+  --site-input-radius: var(--site-radius-control);
+  --site-focus-ring: var(--site-color-brand);
+
+  background: rgb(var(--site-color-bg));
+  color: rgb(var(--site-color-ink));
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  color-scheme: light;
+  overflow-x: clip;
+}
+
+/* ---- Type ---------------------------------------------------------------- */
+.site-1125 .site-display,
+.site-1125 .site-h2,
+.site-1125 .site-h3,
+.site-1125 .site-statement,
+.site-1125 .site-giant {
+  font-family: var(--font-site-heading), Georgia, 'Times New Roman', serif;
+  font-optical-sizing: auto;
+}
+.site-1125 .site-display {
+  font-weight: 400;
+  font-size: clamp(3rem, 7.4vw, 8.75rem);
+  line-height: 0.98;
+  letter-spacing: -0.035em;
+}
+.site-1125 .site-h2 {
+  font-weight: 400;
+  font-size: clamp(2.25rem, 5.2vw, 5.5rem);
+  line-height: 1.02;
+  letter-spacing: -0.03em;
+}
+.site-1125 .site-h3 {
+  font-weight: 450;
+  letter-spacing: -0.018em;
+  line-height: 1.12;
+}
+.site-1125 .site-statement {
+  font-weight: 350;
+  font-size: clamp(1.85rem, 4.3vw, 4.5rem);
+  line-height: 1.14;
+  letter-spacing: -0.025em;
+}
+.site-1125 .site-giant {
+  font-weight: 400;
+  font-size: clamp(7rem, 31vw, 38rem);
+  line-height: 0.78;
+  letter-spacing: -0.07em;
+}
+.site-1125 .site-label {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+.site-1125 .site-label::after {
+  content: '';
+  width: 2.5rem;
+  height: 1px;
+  background: currentColor;
+  opacity: 0.5;
+}
+.site-1125 .site-outline-text {
+  color: transparent;
+  -webkit-text-stroke: 1.5px rgb(var(--site-color-primary) / 0.45);
+}
+
+/* A line of text that rises out of a mask. The padding keeps descenders
+   (g, p, y) from being cut off by the mask at this tight line-height. */
+.site-1125 .site-line,
+.site-1125 .site-split-line-mask {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.2em;
+  margin-bottom: -0.2em;
+}
+.site-1125 .site-line > span { display: block; will-change: transform; }
+
+/* ---- Buttons --------------------------------------------------------------- */
+.site-1125 .site-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.25rem;
+  min-height: var(--site-btn-height);
+  padding: 0 1.75rem;
+  border-radius: var(--site-btn-radius);
+  font-weight: 600;
+  font-size: 1rem;
+  line-height: 1.2;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background-color var(--site-duration) var(--site-ease), color var(--site-duration) var(--site-ease),
+    border-color var(--site-duration) var(--site-ease);
+  border: 1.5px solid transparent;
+}
+.site-1125 .site-btn svg { flex-shrink: 0; transition: transform var(--site-duration) var(--site-ease); }
+.site-1125 .site-btn:hover .site-btn-arrow { transform: translate(3px, -3px); }
+.site-1125 .site-btn[disabled] { opacity: 0.6; cursor: not-allowed; }
+/* Label and icon together in the middle, for a button that stands alone. */
+.site-1125 .site-btn-center { justify-content: center; gap: 0.75rem; }
+
+.site-1125 .site-btn-navy { background: rgb(var(--site-color-primary)); color: rgb(var(--site-white)); }
+.site-1125 .site-btn-navy:hover { background: rgb(var(--site-color-primary-strong)); }
+.site-1125 .site-btn-white { background: rgb(var(--site-white)); color: rgb(var(--site-color-primary)); }
+.site-1125 .site-btn-white:hover { background: rgb(var(--site-color-primary)); color: rgb(var(--site-white)); }
+.site-1125 .site-btn-line { border-color: rgb(var(--site-color-primary)); color: rgb(var(--site-color-primary)); }
+.site-1125 .site-btn-line:hover { background: rgb(var(--site-color-primary)); color: rgb(var(--site-white)); }
+.site-1125 .site-btn-line-light { border-color: rgb(var(--site-white) / 0.6); color: rgb(var(--site-white)); }
+.site-1125 .site-btn-line-light:hover { background: rgb(var(--site-white)); border-color: rgb(var(--site-white)); color: rgb(var(--site-color-primary)); }
+
+/* Text link with a line that redraws on hover. */
+.site-1125 .site-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 44px;
+  font-weight: 600;
+  background: linear-gradient(currentColor, currentColor) 0 calc(100% - 0.55rem) / 100% 1.5px no-repeat;
+  transition: background-size 400ms var(--site-ease);
+}
+.site-1125 .site-link:hover { background-size: 0% 1.5px; background-position: 100% calc(100% - 0.55rem); }
+
+/* ---- Focus: one visible ring everywhere ------------------------------------ */
+.site-1125 a:focus-visible,
+.site-1125 button:focus-visible,
+.site-1125 summary:focus-visible,
+.site-1125 input:focus-visible,
+.site-1125 select:focus-visible,
+.site-1125 textarea:focus-visible {
+  outline: 3px solid rgb(var(--site-focus-ring));
+  outline-offset: 3px;
+}
+.site-1125 .site-on-dark a:focus-visible,
+.site-1125 .site-on-dark button:focus-visible { outline-color: rgb(var(--site-white)); }
+.site-1125 .site-on-dark .site-on-light a:focus-visible,
+.site-1125 .site-on-dark .site-on-light button:focus-visible { outline-color: rgb(var(--site-focus-ring)); }
+
+/* ---- Form controls ---------------------------------------------------------- */
+.site-1125 .site-input {
+  width: 100%;
+  min-height: var(--site-input-height);
+  padding: 0.75rem 1rem;
+  border-radius: var(--site-input-radius);
+  border: 1.5px solid rgb(var(--site-slate-300));
+  background: rgb(var(--site-white));
+  color: rgb(var(--site-color-ink));
+  font: inherit;
+  font-size: 1rem;
+  transition: border-color var(--site-duration) ease;
+}
+.site-1125 .site-input::placeholder { color: rgb(var(--site-color-muted) / 0.7); }
+.site-1125 .site-input:hover { border-color: rgb(var(--site-color-muted)); }
+.site-1125 .site-input:focus { border-color: rgb(var(--site-color-brand)); }
+.site-1125 .site-input[aria-invalid='true'] { border-color: rgb(var(--site-color-danger)); }
+.site-1125 textarea.site-input { min-height: 6.5rem; resize: vertical; }
+
+.site-1125 .site-card {
+  background: rgb(var(--site-white));
+  border: 1px solid rgb(var(--site-color-line));
+  border-radius: var(--site-radius-card);
+}
+
+/* ---- Rows that fill with navy on hover (requirements, FAQ) ------------------- */
+.site-1125 .site-row {
+  position: relative;
+  isolation: isolate;
+  transition: color 350ms var(--site-ease), padding 350ms var(--site-ease);
+}
+.site-1125 .site-row::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: rgb(var(--site-color-primary));
+  transform: scaleY(0);
+  transform-origin: bottom;
+  transition: transform 450ms var(--site-ease);
+}
+@media (hover: hover) {
+  .site-1125 .site-row:hover { color: rgb(var(--site-white)); padding-left: 1.5rem; padding-right: 1.5rem; }
+  .site-1125 .site-row:hover::before { transform: scaleY(1); }
+  .site-1125 .site-row:hover .site-row-muted { color: rgb(var(--site-white) / 0.7); }
+}
+.site-1125 .site-row-muted { transition: color 350ms var(--site-ease); }
+
+/* ---- FAQ ------------------------------------------------------------------------ */
+.site-1125 details > summary { list-style: none; cursor: pointer; }
+.site-1125 details > summary::-webkit-details-marker { display: none; }
+.site-1125 .site-faq-icon { transition: transform 350ms var(--site-ease); }
+.site-1125 details[open] .site-faq-icon { transform: rotate(45deg); }
+
+/* ---- Images ------------------------------------------------------------------- */
+.site-1125 .site-parallax-img {
+  position: absolute;
+  left: 0;
+  top: -10%;
+  width: 100%;
+  height: 120%;
+  object-fit: cover;
+  will-change: transform;
+}
+
+/* ---- Horizontal section: a plain vertical list on phones; on desktop it is
+        pinned and its track is moved sideways by the scroll (site-motion.tsx) ---- */
+@media (min-width: 1024px) {
+  .site-1125 .site-hscroll-track { display: flex; width: max-content; will-change: transform; }
+  .site-1125 .site-hscroll-track > * { flex-shrink: 0; }
+}
+
+/* ---- Cards that stack as you scroll ---------------------------------------------- */
+.site-1125 .site-stack-card { position: sticky; top: calc(5.5rem + var(--n, 0) * 1.25rem); }
+.site-1125 .site-stack-inner { transform-origin: center top; will-change: transform; }
+
+/* ---- Marquee ----------------------------------------------------------------------- */
+.site-1125 .site-marquee-row { display: flex; width: max-content; white-space: nowrap; will-change: transform; }
+
+/* ---- Loader: covers the page while fonts and the first animation set up.
+        If JavaScript never runs it removes itself, so nothing stays hidden. ------- */
+@keyframes site-loader-out { to { opacity: 0; visibility: hidden; } }
+.site-1125 .site-loader {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: rgb(var(--site-white));
+  color: rgb(var(--site-color-primary));
+  animation: site-loader-out 400ms 6s forwards;
+}
+.site-1125.site-loaded .site-loader { display: none; }
+.site-1125 .site-loader-bar { transform: scaleX(0); transform-origin: left center; }
+.site-1125 .site-progress { transform: scaleX(0); transform-origin: left center; }
+
+@media (prefers-reduced-motion: reduce) {
+  .site-1125 .site-loader { display: none; }
+  .site-1125 * { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+}
+
+/* The hero headline is sized against both the width and the height of the
+   screen, so the whole block always fits in one view. */
+.site-1125 .site-display-hero { font-size: clamp(2.5rem, 12.5vw, 4.75rem); }
+@media (min-width: 1024px) {
+  .site-1125 .site-display-hero { font-size: clamp(3rem, min(7vw, 13svh), 8.25rem); }
+}
+
+/* The company name beside the logo in the footer. Where the browser can
+   measure the space it sits in, the name is one line that fills it exactly. */
+.site-1125 .site-footer-name { font-size: clamp(2.2rem, 6vw, 6.5rem); }
+@supports (font-size: 1cqw) {
+  .site-1125 .site-footer-name-box { container-type: inline-size; }
+  /* The optical size is fixed: left on auto, the letters get wider at small
+     sizes and the line would no longer fit on a phone. */
+  .site-1125 .site-footer-name { font-size: 10.4cqw; white-space: nowrap; font-optical-sizing: none; font-variation-settings: 'opsz' 144; }
+}

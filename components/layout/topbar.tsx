@@ -311,7 +311,7 @@ export function Topbar({ onMenuClick }: { onMenuClick: () => void }) {
             </DropdownMenuItem>
             <DropdownMenuSeparator />
             <DropdownMenuItem
-              onClick={() => signOut().then(() => router.push('/login'))}
+              onClick={() => signOut().then(() => router.push('/admin'))}
               className="text-destructive cursor-pointer"
             >
               <LogOut className="w-4 h-4 mr-2" />
